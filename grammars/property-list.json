@@ -20,6 +20,7 @@
     "wasmBuildTool": "tree-sitter-cli#v0.27.2",
     "grammar": "property-list.wasm",
     "highlightsQuery": "property-list-highlights.scm",
+    "tagsQuerySupportsLocalPath": true,
     "tagsQuery": "property-list-tags.scm"
   }
 }
