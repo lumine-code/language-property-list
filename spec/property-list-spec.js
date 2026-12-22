@@ -34,6 +34,30 @@ describe("Property List Tree-sitter grammars", () => {
     );
   });
 
+  it("keeps numeric prefixes in OpenStep strings and still recognizes numbers", async () => {
+    const text = "(1.7.4, 12.8px, -1.2.3, -12.5, 1.8)";
+    const editor = await lumine.workspace.open();
+    editor.setGrammar(lumine.grammars.grammarForScopeName("source.plist"));
+    editor.setText(text);
+    await editor.whenGrammarSettled();
+
+    const root = editor.getSyntaxNodeAtBufferPosition([0, 0], (node) => !node.parent);
+    expect(root.hasError).toBeFalse();
+    expect(root.firstNamedChild.namedChildren.map((node) => [node.type, node.text])).toEqual([
+      ["string", "1.7.4"],
+      ["string", "12.8px"],
+      ["string", "-1.2.3"],
+      ["number", "-12.5"],
+      ["number", "1.8"],
+    ]);
+    expect(editor.scopeDescriptorForBufferPosition([0, 1]).getScopesArray()).toContain(
+      "string.unquoted.plist",
+    );
+    expect(
+      editor.scopeDescriptorForBufferPosition([0, text.indexOf("-12.5")]).getScopesArray(),
+    ).toContain("constant.numeric.plist");
+  });
+
   it("selects and parses XML property lists", async () => {
     const editor = await openFixture("sample.plist");
 
