@@ -1,10 +1,12 @@
+const { describe, beforeEach, afterEach, it } = require("node:test");
+const assert = require("node:assert/strict");
 describe("Property list comment toggling", () => {
   let editor;
 
-  beforeEach(async () => {
+  beforeEach(async (t) => {
     for (const method of ["openExternal", "openPath", "showItemInFolder", "openApplication"])
-      spyOn(lumine.shell, method).and.returnValue(Promise.resolve());
-    spyOn(lumine.application, "openWindow").and.returnValue(Promise.resolve());
+      t.mock.method(lumine.shell, method, async () => {});
+    t.mock.method(lumine.application, "openWindow", async () => {});
     await lumine.packages.activatePackage("language-property-list");
     editor = await lumine.workspace.open();
   });
@@ -18,12 +20,12 @@ describe("Property list comment toggling", () => {
     await editor.languageMode.ready;
     editor.setCursorBufferPosition([1, 0]);
     editor.toggleLineCommentsInSelection();
-    expect(editor.getText()).toBe("<plist>\n<!-- <string>value</string> -->\n</plist>");
+    assert.equal(editor.getText(), "<plist>\n<!-- <string>value</string> -->\n</plist>");
     await editor.languageMode.atTransactionEnd();
-    expect(editor.languageMode.tree.rootNode.hasError).toBe(false);
-    expect(editor.languageMode.tree.rootNode.descendantsOfType("Comment").length).toBe(1);
+    assert.equal(editor.languageMode.tree.rootNode.hasError, false);
+    assert.equal(editor.languageMode.tree.rootNode.descendantsOfType("Comment").length, 1);
     editor.toggleLineCommentsInSelection();
-    expect(editor.getText()).toBe(source);
+    assert.equal(editor.getText(), source);
   });
 
   it("keeps OpenStep line comments and their inverse toggle", async () => {
@@ -31,8 +33,8 @@ describe("Property list comment toggling", () => {
     editor.setText("entry = value;");
     await editor.languageMode.ready;
     editor.toggleLineCommentsInSelection();
-    expect(editor.getText()).toBe("// entry = value;");
+    assert.equal(editor.getText(), "// entry = value;");
     editor.toggleLineCommentsInSelection();
-    expect(editor.getText()).toBe("entry = value;");
+    assert.equal(editor.getText(), "entry = value;");
   });
 });
